@@ -1,0 +1,6 @@
+# Build output
+bin/
+
+# Files the app writes next to the exe
+probe.txt
+last-values.txt
