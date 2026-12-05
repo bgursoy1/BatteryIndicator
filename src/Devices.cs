@@ -9,7 +9,7 @@ using System.Linq;
 
 namespace WirelessBattery
 {
-    public enum DeviceKind { Headset, Mouse, Earbuds }
+    public enum DeviceKind { Headset, Mouse, Earbuds, Keyboard, Gamepad, Phone, Other }
 
     public class DeviceStatus
     {
@@ -38,6 +38,8 @@ namespace WirelessBattery
         const ushort Vid = 0x03F0;
         static readonly ushort[] Cloud3Pids = { 0x05B7, 0x0C9D };
         const string Key = "hyperx-cloud3", Name = "HyperX Cloud III Wireless";
+
+        public static bool Owns(HidInfo c) { return c.Vid == Vid && Cloud3Pids.Contains(c.Pid); }
 
         public static PollResult Poll(List<HidInfo> all, Action<string> log)
         {
@@ -79,6 +81,8 @@ namespace WirelessBattery
         const ushort Vid = 0x373B;
         // ATK headsets use a serial protocol; never send them mouse frames.
         static readonly ushort[] HeadsetPids = { 0x11CA, 0x11CB, 0x1203, 0x1204 };
+
+        public static bool Owns(HidInfo c) { return c.Vid == Vid && !HeadsetPids.Contains(c.Pid); }
 
         public static PollResult Poll(List<HidInfo> all, Action<string> log)
         {

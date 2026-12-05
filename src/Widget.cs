@@ -139,6 +139,22 @@ namespace WirelessBattery
 
         const char GlyphHeadset = '', GlyphMouse = '', GlyphBolt = '', GlyphNone = '';
 
+        // Segoe Fluent Icons: KeyboardClassic, Game, CellPhone, Devices.
+        const char GlyphKeyboard = '', GlyphGamepad = '', GlyphPhone = '', GlyphOther = '';
+
+        static char GlyphFor(DeviceKind k)
+        {
+            switch (k)
+            {
+                case DeviceKind.Mouse: return GlyphMouse;
+                case DeviceKind.Headset: return GlyphHeadset;
+                case DeviceKind.Keyboard: return GlyphKeyboard;
+                case DeviceKind.Gamepad: return GlyphGamepad;
+                case DeviceKind.Phone: return GlyphPhone;
+                default: return GlyphOther;
+            }
+        }
+
         class Mask { public int W, H; public byte[] A = new byte[0]; }
 
         class Piece { public Mask M; public int R, G, B, Alpha, GapAfter; }
@@ -279,7 +295,7 @@ namespace WirelessBattery
                 if (it.Kind == DeviceKind.Earbuds)
                     outList.Add(new Piece { M = RenderAirPodsCase(), R = fg[0], G = fg[1], B = fg[2], Alpha = a, GapAfter = Px(5) });
                 else
-                    outList.Add(piece((it.Kind == DeviceKind.Mouse ? GlyphMouse : GlyphHeadset).ToString(), icons, fg, a, Px(5)));
+                    outList.Add(piece(GlyphFor(it.Kind).ToString(), icons, fg, a, Px(5)));
                 bool low = it.Percent >= 0 && it.Percent <= 20 && !it.Charging;
                 string t = it.Percent >= 0 ? it.Percent + "%" : "?";
                 outList.Add(piece(t, text, low ? red : fg, a, it.Charging ? Px(2) : 0));

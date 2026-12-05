@@ -8,6 +8,7 @@ if not exist bin mkdir bin
   /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll ^
   /r:"%FW%\System.Runtime.dll" /r:"%FW%\System.Runtime.WindowsRuntime.dll" /r:"%FW%\System.Runtime.InteropServices.WindowsRuntime.dll" ^
   /r:"%WM%\Windows.Foundation.winmd" /r:"%WM%\Windows.Devices.winmd" /r:"%WM%\Windows.Storage.winmd" ^
+  /r:"%WM%\Windows.Gaming.winmd" /r:"%WM%\Windows.System.winmd" ^
   src\*.cs
 if errorlevel 1 exit /b 1
 echo Built bin\WirelessBattery.exe

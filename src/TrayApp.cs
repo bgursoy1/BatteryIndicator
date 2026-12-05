@@ -150,7 +150,9 @@ namespace WirelessBattery
             var list = new List<DeviceStatus>();
             List<HidInfo> all = Hid.Enumerate();
             bool changed = false;
-            foreach (PollResult r in new[] { HyperX.Poll(all, log), Atk.Poll(all, log) })
+            AirPods.Start();
+            List<DeviceStatus> airpods = AirPods.Poll(log);   // only while connected
+            foreach (PollResult r in Drivers.PollAll(all, log, airpods))
             {
                 if (r.State == LinkState.NoDevice) continue;   // receiver unplugged: hide
                 DeviceStatus last;
@@ -174,9 +176,7 @@ namespace WirelessBattery
                 });
             }
             if (changed) SaveState();
-
-            AirPods.Start();
-            list.AddRange(AirPods.Poll(log));   // only while connected
+            list.AddRange(airpods);
             return list;
         }
 
@@ -222,8 +222,9 @@ namespace WirelessBattery
 
         void Render()
         {
-            // Headset first, then the mouse, then earbuds (like the order on the desk).
-            List<DeviceStatus> list = shown.OrderBy(d => d.Kind == DeviceKind.Headset ? 0 : d.Kind == DeviceKind.Mouse ? 1 : 2).ToList();
+            // Headset first, then the mouse, keyboard, controllers, earbuds and the rest (like the order on the desk).
+            DeviceKind[] order = { DeviceKind.Headset, DeviceKind.Mouse, DeviceKind.Keyboard, DeviceKind.Gamepad, DeviceKind.Earbuds, DeviceKind.Phone, DeviceKind.Other };
+            List<DeviceStatus> list = shown.OrderBy(d => Array.IndexOf(order, d.Kind)).ToList();
             if (widgetMode)
             {
                 var items = list.Select(d => new TaskbarWidget.Item { Kind = d.Kind, Percent = d.Percent, Charging = d.Charging && !d.Stale, Dim = d.Stale }).ToList();
