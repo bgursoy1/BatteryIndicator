@@ -15,21 +15,30 @@ namespace WirelessBattery
             var sb = new StringBuilder();
             Action<string> log = s => sb.AppendLine(s);
             var all = Hid.Enumerate();
-            log("HID collections (HyperX 03F0 / ATK 373B):");
-            foreach (HidInfo c in all.Where(c => c.Vid == 0x03F0 || c.Vid == 0x373B).OrderBy(c => c.Vid).ThenBy(c => c.Pid))
+            ushort[] vendors = { 0x03F0, 0x373B, 0x046D, 0x1532, 0x1038, 0x1B1C, 0x054C, 0x045E };
+            log("HID collections (HyperX, ATK, Logitech, Razer, SteelSeries, Corsair, Sony, Microsoft):");
+            foreach (HidInfo c in all.Where(c => vendors.Contains(c.Vid)).OrderBy(c => c.Vid).ThenBy(c => c.Pid))
                 log("  " + c);
             log("");
-            PollResult hx = HyperX.Poll(all, log);
-            log("HyperX: " + hx.State + " " + Describe(hx.Status));
-            PollResult atk = Atk.Poll(all, log);
-            log("ATK: " + atk.State + " " + Describe(atk.Status));
+            log("HID collections of other vendors with a value report (generic battery candidates):");
+            foreach (HidInfo c in all.Where(c => !vendors.Contains(c.Vid) && (c.FeatureValueCaps > 0 || c.InputValueCaps > 0)).OrderBy(c => c.Vid).ThenBy(c => c.Pid))
+                log("  " + c);
             log("");
             log("AirPods (paired Apple audio devices):");
             foreach (AirPods.Paired p in AirPods.PairedDevices())
                 log(string.Format("  {0} model={1:X4} connected={2}", p.Name, p.Model, p.Connected));
             AirPods.Start();
             Thread.Sleep(6000);
-            foreach (DeviceStatus s in AirPods.Poll(log)) log("  " + Describe(s) + " | " + s.Detail);
+            var airpods = AirPods.Poll(log);
+            foreach (DeviceStatus s in airpods) log("  " + Describe(s) + " | " + s.Detail);
+            log("");
+            log("Drivers:");
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var results = Drivers.PollAll(all, log, airpods);
+            log("");
+            log(string.Format("Results ({0} ms):", watch.ElapsedMilliseconds));
+            foreach (PollResult r in results)
+                log(string.Format("  [{0}] {1} ({2}, {3}) {4}", r.State, r.Name, r.Kind, r.Key, r.Status == null ? "" : Describe(r.Status) + (r.Status.Detail == null ? "" : " | " + r.Status.Detail)));
             return sb.ToString();
         }
 
